@@ -7,9 +7,9 @@ PURPLE_ACCENT = "#9b59b6"
 RED_TEXT = "#e74c3c"
 ORANGE_TEXT = "#e67e22"
 
-# 示例段位数据（请务必把你原来的完整段位数据复制替换到这里！）
+# ========== 段位数据 ==========
 AURA_DATA = [
-{"level": 1, "name": "闯入初段", "aura": "鹰1", "score": 200},
+    {"level": 1, "name": "闯入初段", "aura": "鹰1", "score": 200},
     {"level": 2, "name": "胜利初段", "aura": "鹰2", "score": 400},
     {"level": 3, "name": "钻研初段", "aura": "鹰3", "score": 600},
     {"level": 4, "name": "闯入二段", "aura": "蛇1", "score": 900},
@@ -49,7 +49,7 @@ class AuraCalculatorApp:
         self.page.title = "🌟 灵光 (Aura Motif) 段位与花费计算器"
         self.page.bgcolor = PURPLE_BG
         self.page.scroll = ft.ScrollMode.AUTO
-        self.page.padding = 20
+        self.page.padding = ft.padding.all(20)
 
         self.build_ui()
 
@@ -69,15 +69,15 @@ class AuraCalculatorApp:
         # 目标段位下拉框
         self.rank_dropdown = ft.Dropdown(
             label="选择目标段位",
-            options=[ft.dropdown.Option(f"第{r['level']}段 - {r['name']}") for r in AURA_DATA],
-            value="第5段 - 大师",
-            width=250
+            options=[ft.dropdown.Option(f"第{r['level']}段 - {r['name']}({r['aura']}) - {r['score']:,}分") for r in AURA_DATA],
+            value="第30段 - 钻研十段(狮子3) - 20,000分",
+            width=400
         )
 
         # 结果区
         self.score_label = ft.Text("", size=16, weight=ft.FontWeight.BOLD)
         self.rank_label = ft.Text("", size=14, color=PURPLE_DARK)
-        self.detail_text = ft.Text("", size=12, font_family="Consolas")
+        self.detail_text = ft.Text("", size=12, font=ft.Font(family="Consolas"))
 
         self.result_container = ft.Column(visible=False, controls=[
             self.score_label,
@@ -91,36 +91,36 @@ class AuraCalculatorApp:
         # 布局
         self.page.add(
             ft.Text("🏅 1. 输入当前奖牌数", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK),
-            ft.Row([self.triple_var, self.double_var]),
-            ft.Row([self.single_var, self.plain_var]),
+            ft.Row([self.triple_var, self.double_var], wrap=True),
+            ft.Row([self.single_var, self.plain_var], wrap=True),
 
-            ft.Text("🎯 2. 选择目标段位", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK, top=20),
+            ft.Text("🎯 2. 选择目标段位", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK,
+                    margin=ft.margin.only(top=20)),
             self.rank_dropdown,
 
-            ft.Text("💰 3. 设定得分规则与货币", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK, top=20),
-            ft.Row([self.first_var, self.second_var]),
-            ft.Row([self.third_var, self.fourth_var]),
+            ft.Text("💰 3. 设定得分规则与货币", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK,
+                    margin=ft.margin.only(top=20)),
+            ft.Row([self.first_var, self.second_var], wrap=True),
+            ft.Row([self.third_var, self.fourth_var], wrap=True),
             ft.Row([self.price_var]),
 
-            ft.ElevatedButton(
+            ft.Button(
                 "🚀 计算所需局数与花费",
                 on_click=self.calculate,
-                bgcolor=PURPLE_ACCENT,
-                color="white",
+                style=ft.ButtonStyle(bgcolor=PURPLE_ACCENT, color="white"),
                 height=50
             ),
 
-            ft.Card(
-                content=ft.Container(
-                    content=ft.Column([
-                        ft.Text("📊 计算结果", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK),
-                        self.calc_result,
-                        self.result_container
-                    ]),
-                    padding=20,
-                    bgcolor="white"
-                ),
-                top=20
+            ft.Container(
+                content=ft.Column([
+                    ft.Text("📊 计算结果", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK),
+                    self.calc_result,
+                    self.result_container
+                ]),
+                padding=ft.padding.all(20),
+                bgcolor="white",
+                border_radius=8,
+                margin=ft.margin.only(top=20)
             )
         )
 
@@ -161,7 +161,8 @@ class AuraCalculatorApp:
 
         if diff <= 0:
             self.calc_result.controls.append(
-                ft.Text(f"🎉 目标达成！超过目标段位【第{target['level']}段】。", color=RED_TEXT, weight=ft.FontWeight.BOLD)
+                ft.Text(f"🎉 目标达成！超过目标段位【第{target['level']}段 - {target['name']}】。",
+                        color=RED_TEXT, weight=ft.FontWeight.BOLD)
             )
         else:
             g1 = -(-diff // first_p)
@@ -169,7 +170,8 @@ class AuraCalculatorApp:
             g3 = -(-diff // third_p)
             g4 = -(-diff // fourth_p)
 
-            self.calc_result.controls.append(ft.Text(f"距离目标【第{target['level']}段】还差 {diff:,} 分", size=15))
+            self.calc_result.controls.append(
+                ft.Text(f"距离目标【第{target['level']}段 - {target['name']}】还差 {diff:,} 分", size=15))
 
             rows = [
                 ft.DataRow(cells=[
@@ -195,8 +197,11 @@ class AuraCalculatorApp:
             ]
             self.calc_result.controls.append(
                 ft.DataTable(
-                    columns=[ft.DataColumn(ft.Text("名次")), ft.DataColumn(ft.Text("需要局数")),
-                             ft.DataColumn(ft.Text("预计花费"))],
+                    columns=[
+                        ft.DataColumn(ft.Text("名次")),
+                        ft.DataColumn(ft.Text("需要局数")),
+                        ft.DataColumn(ft.Text("预计花费"))
+                    ],
                     rows=rows
                 )
             )
@@ -216,13 +221,32 @@ class AuraCalculatorApp:
         dlg = ft.AlertDialog(
             title=ft.Text(title),
             content=ft.Text(message),
-            actions=[ft.TextButton("确定", on_click=lambda e: self.page.close(dlg))]
+            actions=[
+                ft.Button("确定", on_click=lambda e: self._close_dialog(dlg))
+            ]
         )
-        self.page.open(dlg)
+        self._open_dialog(dlg)
+
+    def _open_dialog(self, dlg):
+        """兼容新旧版 Flet 的弹窗打开方式"""
+        if hasattr(self.page, 'open'):
+            self.page.open(dlg)
+        else:
+            self.page.dialog = dlg
+            dlg.open = True
+            self.page.update()
+
+    def _close_dialog(self, dlg):
+        """兼容新旧版 Flet 的弹窗关闭方式"""
+        if hasattr(self.page, 'close'):
+            self.page.close(dlg)
+        else:
+            dlg.open = False
+            self.page.update()
 
 
 if __name__ == "__main__":
     if hasattr(ft, "run"):
-        ft.run(AuraCalculatorApp)  # 适配新版 Flet
+        ft.run(AuraCalculatorApp)  # 适配新版 Flet 1.x
     else:
-        ft.app(target=AuraCalculatorApp)  # 适配旧版 Flet
+        ft.app(target=AuraCalculatorApp)  # 适配旧版 Flet 0.x
