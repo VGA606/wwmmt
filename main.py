@@ -1,13 +1,6 @@
 import flet as ft
 
-# ========== 配置 ==========
-PURPLE_BG = "#f3e5f5"
-PURPLE_DARK = "#6a1b9a"
-PURPLE_ACCENT = "#9b59b6"
-RED_TEXT = "#e74c3c"
-ORANGE_TEXT = "#e67e22"
-
-# ========== 段位数据 ==========
+# ========== 段位数据（完整30段） ==========
 AURA_DATA = [
     {"level": 1, "name": "闯入初段", "aura": "鹰1", "score": 200},
     {"level": 2, "name": "胜利初段", "aura": "鹰2", "score": 400},
@@ -41,6 +34,12 @@ AURA_DATA = [
     {"level": 30, "name": "钻研十段", "aura": "狮子3", "score": 20000},
 ]
 
+# ========== 颜色常量 ==========
+PURPLE_BG = "#f3e5f5"
+PURPLE_DARK = "#6a1b9a"
+PURPLE_ACCENT = "#9b59b6"
+RED_TEXT = "#e74c3c"
+ORANGE_TEXT = "#e67e22"
 
 # ========== 主应用 ==========
 class AuraCalculatorApp:
@@ -49,12 +48,29 @@ class AuraCalculatorApp:
         self.page.title = "🌟 灵光 (Aura Motif) 段位与花费计算器"
         self.page.bgcolor = PURPLE_BG
         self.page.scroll = ft.ScrollMode.AUTO
-        self.page.padding = ft.padding.all(20)
+        self.page.padding = ft.Padding(left=20, top=20, right=20, bottom=20)
+
+        # 预先声明实例属性，消除 PyCharm 警告（不影响运行）
+        self.triple_var = None
+        self.double_var = None
+        self.single_var = None
+        self.plain_var = None
+        self.first_var = None
+        self.second_var = None
+        self.third_var = None
+        self.fourth_var = None
+        self.price_var = None
+        self.rank_dropdown = None
+        self.score_label = None
+        self.rank_label = None
+        self.detail_text = None
+        self.result_container = None
+        self.calc_result = None
 
         self.build_ui()
 
     def build_ui(self):
-        # 变量
+        # ---- 输入控件 ----
         self.triple_var = ft.TextField(label="三颗星 (5分)", value="0", width=150)
         self.double_var = ft.TextField(label="两颗星 (3分)", value="0", width=150)
         self.single_var = ft.TextField(label="一颗星 (2分)", value="0", width=150)
@@ -66,18 +82,18 @@ class AuraCalculatorApp:
         self.fourth_var = ft.TextField(label="第四名得分", value="1", width=130)
         self.price_var = ft.TextField(label="每局单价 (元)", value="0.25", width=150)
 
-        # 目标段位下拉框
+        # 目标段位下拉框（默认选中第2段，保证存在）
         self.rank_dropdown = ft.Dropdown(
             label="选择目标段位",
             options=[ft.dropdown.Option(f"第{r['level']}段 - {r['name']}({r['aura']}) - {r['score']:,}分") for r in AURA_DATA],
-            value="第30段 - 钻研十段(狮子3) - 20,000分",
+            value="第2段 - 胜利初段(鹰2) - 400分",
             width=400
         )
 
-        # 结果区
+        # ---- 结果区 ----
         self.score_label = ft.Text("", size=16, weight=ft.FontWeight.BOLD)
         self.rank_label = ft.Text("", size=14, color=PURPLE_DARK)
-        self.detail_text = ft.Text("", size=12, font=ft.Font(family="Consolas"))
+        self.detail_text = ft.Text("", size=12, font_family="Consolas")
 
         self.result_container = ft.Column(visible=False, controls=[
             self.score_label,
@@ -88,39 +104,44 @@ class AuraCalculatorApp:
 
         self.calc_result = ft.Column()
 
-        # 布局
+        # ---- 布局 ----
         self.page.add(
             ft.Text("🏅 1. 输入当前奖牌数", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK),
-            ft.Row([self.triple_var, self.double_var], wrap=True),
-            ft.Row([self.single_var, self.plain_var], wrap=True),
+            ft.Row([self.triple_var, self.double_var]),
+            ft.Row([self.single_var, self.plain_var]),
 
             ft.Text("🎯 2. 选择目标段位", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK,
-                    margin=ft.margin.only(top=20)),
+                    margin=ft.Margin(left=0, top=20, right=0, bottom=0)),
             self.rank_dropdown,
 
             ft.Text("💰 3. 设定得分规则与货币", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK,
-                    margin=ft.margin.only(top=20)),
-            ft.Row([self.first_var, self.second_var], wrap=True),
-            ft.Row([self.third_var, self.fourth_var], wrap=True),
+                    margin=ft.Margin(left=0, top=20, right=0, bottom=0)),
+            ft.Row([self.first_var, self.second_var]),
+            ft.Row([self.third_var, self.fourth_var]),
             ft.Row([self.price_var]),
 
+            # Flet 1.x 按钮：必须用 style 设置颜色
             ft.Button(
                 "🚀 计算所需局数与花费",
                 on_click=self.calculate,
-                style=ft.ButtonStyle(bgcolor=PURPLE_ACCENT, color="white"),
+                style=ft.ButtonStyle(
+                    bgcolor=PURPLE_ACCENT,
+                    color="white",
+                ),
                 height=50
             ),
 
+            # 结果卡片（用 Container 模拟 Card，避免 Card 参数不兼容）
             ft.Container(
                 content=ft.Column([
                     ft.Text("📊 计算结果", size=16, weight=ft.FontWeight.BOLD, color=PURPLE_DARK),
                     self.calc_result,
                     self.result_container
                 ]),
-                padding=ft.padding.all(20),
+                padding=ft.Padding.all(20),
                 bgcolor="white",
                 border_radius=8,
-                margin=ft.margin.only(top=20)
+                margin=ft.Margin(left=0, top=20, right=0, bottom=0)
             )
         )
 
