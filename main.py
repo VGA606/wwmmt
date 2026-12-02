@@ -222,4 +222,7 @@ class AuraCalculatorApp:
 
 
 if __name__ == "__main__":
-    ft.app(target=AuraCalculatorApp)
+    if hasattr(ft, "run"):
+        ft.run(AuraCalculatorApp)  # 适配新版 Flet
+    else:
+        ft.app(target=AuraCalculatorApp)  # 适配旧版 Flet
