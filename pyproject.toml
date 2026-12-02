@@ -1,0 +1,9 @@
+[project]
+name = "wm-calc"
+version = "1.0.0"
+description = "WM灵光段位计算器"
+requires-python = ">=3.10"
+dependencies = ["flet>=0.28"]
+
+[tool.flet]
+org = "com.wm"
